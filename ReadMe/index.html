@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>LightRecorder v1.0.0 사용 가이드</title>
+  <style>
+    @layer reset, tokens, layout, components, utilities;
+
+    @layer reset {
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", system-ui, sans-serif;
+        line-height: 1.68;
+        color: var(--text-primary);
+        background: var(--bg-page);
+      }
+      img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+      }
+      h1, h2, h3, h4, p, ul, ol, figure {
+        margin: 0;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      code, kbd {
+        font-family: "Cascadia Code", "Consolas", "D2Coding", monospace;
+      }
+    }
+
+    @layer tokens {
+      :root {
+        color-scheme: light;
+        --bg-page: #f8fafc;
+        --bg-surface: #ffffff;
+        --bg-subtle: #f1f5f9;
+        --bg-soft-blue: #eff6ff;
+        --bg-soft-amber: #fffbeb;
+        --bg-soft-red: #fef2f2;
+        --bg-soft-green: #ecfdf5;
+
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --border-blue: #bfdbfe;
+        --border-amber: #fde68a;
+        --border-red: #fecaca;
+        --border-green: #a7f3d0;
+
+        --text-primary: #0f172a;
+        --text-secondary: #334155;
+        --text-muted: #64748b;
+
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --accent-ink: #1e40af;
+        --amber-ink: #92400e;
+        --red-ink: #b91c1c;
+        --green-ink: #065f46;
+
+        --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+        --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06);
+        --shadow-md: 0 12px 28px rgba(15, 23, 42, 0.09);
+
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --header-h: 60px;
+      }
+    }
+
+    @layer layout {
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 8px;
+        z-index: 200;
+        padding: 10px 16px;
+        background: var(--accent);
+        color: #fff;
+        border-radius: var(--radius-sm);
+        font-weight: 600;
+      }
+      .skip-link:focus {
+        left: 12px;
+      }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: var(--header-h);
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+      }
+      .header-inner {
+        max-width: 1200px;
+        height: 100%;
+        margin: 0 auto;
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 1.05rem;
+        color: var(--text-primary);
+        letter-spacing: -0.02em;
+      }
+      .brand-mark {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+      .version-pill {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--accent-ink);
+        background: var(--bg-soft-blue);
+        border: 1px solid var(--border-blue);
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+      .header-nav {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .header-nav a {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        padding: 6px 10px;
+        border-radius: 7px;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+      .header-nav a:hover {
+        background: var(--bg-subtle);
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      .page-shell {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 28px 24px 72px;
+        display: grid;
+        grid-template-columns: 248px minmax(0, 1fr);
+        gap: 36px;
+        align-items: start;
+      }
+
+      .toc-sidebar {
+        position: sticky;
+        top: calc(var(--header-h) + 24px);
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 18px 14px;
+        box-shadow: var(--shadow-xs);
+      }
+      .toc-title {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 0 10px 10px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 10px;
+      }
+      .toc-list {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .toc-list a {
+        display: block;
+        padding: 7px 10px;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        border-left: 3px solid transparent;
+        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+      .toc-list a:hover {
+        background: var(--bg-subtle);
+        color: var(--text-primary);
+        text-decoration: none;
+      }
+      .toc-list a.is-active {
+        background: var(--bg-soft-blue);
+        color: var(--accent-ink);
+        font-weight: 700;
+        border-left-color: var(--accent);
+      }
+      .toc-sub {
+        padding-left: 22px !important;
+        font-size: 0.82rem !important;
+        color: var(--text-muted) !important;
+      }
+      .toc-sub.is-active {
+        color: var(--accent-ink) !important;
+      }
+
+      .guide-main {
+        display: flex;
+        flex-direction: column;
+        gap: 36px;
+        min-width: 0;
+      }
+
+      section[id], article[id] {
+        scroll-margin-top: calc(var(--header-h) + 20px);
+      }
+
+      @media (max-width: 960px) {
+        .page-shell {
+          grid-template-columns: 1fr;
+          gap: 20px;
+          padding: 20px 16px 56px;
+        }
+        .toc-sidebar {
+          position: static;
+        }
+        .header-nav {
+          display: none;
+        }
+      }
+    }
+
+    @layer components {
+      /* Hero */
+      .hero-card {
+        background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
+        border: 1px solid var(--border-blue);
+        border-radius: var(--radius-lg);
+        padding: 32px;
+        box-shadow: var(--shadow-sm);
+      }
+      .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--accent-ink);
+        background: #dbeafe;
+        padding: 4px 12px;
+        border-radius: 999px;
+        margin-bottom: 14px;
+      }
+      .hero-card h1 {
+        font-size: clamp(1.65rem, 2.8vw, 2.15rem);
+        line-height: 1.28;
+        letter-spacing: -0.025em;
+        color: var(--text-primary);
+        margin-bottom: 12px;
+      }
+      .hero-lead {
+        font-size: 1rem;
+        color: var(--text-secondary);
+        max-width: 72ch;
+        margin-bottom: 22px;
+      }
+      .hero-highlights {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+      .highlight-pill {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 12px 14px;
+        box-shadow: var(--shadow-xs);
+      }
+      .highlight-pill strong {
+        display: block;
+        font-size: 0.88rem;
+        color: var(--text-primary);
+        margin-bottom: 2px;
+      }
+      .highlight-pill span {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .btn-primary, .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 16px;
+        border-radius: var(--radius-sm);
+        font-size: 0.88rem;
+        font-weight: 700;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+        border: 1px solid var(--accent);
+      }
+      .btn-primary:hover {
+        background: var(--accent-hover);
+        text-decoration: none;
+      }
+      .btn-secondary {
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        border: 1px solid var(--border-strong);
+      }
+      .btn-secondary:hover {
+        background: var(--bg-subtle);
+        text-decoration: none;
+      }
+
+      /* Section Cards */
+      .doc-section {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 28px 30px;
+        box-shadow: var(--shadow-xs);
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .section-head {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      .section-num {
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: var(--accent);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .doc-section h2 {
+        font-size: 1.38rem;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+      }
+      .section-desc {
+        font-size: 0.93rem;
+        color: var(--text-muted);
+      }
+      .doc-section h3 {
+        font-size: 1.08rem;
+        color: var(--text-primary);
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .doc-section h3 .sub-badge {
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--bg-subtle);
+        color: var(--text-secondary);
+        border: 1px solid var(--border);
+      }
+
+      /* Lists */
+      .clean-list {
+        padding-left: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        color: var(--text-secondary);
+        font-size: 0.93rem;
+      }
+      .clean-list strong {
+        color: var(--text-primary);
+      }
+
+      /* Tables */
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.89rem;
+        text-align: left;
+        font-variant-numeric: tabular-nums;
+      }
+      thead th {
+        background: var(--bg-subtle);
+        color: var(--text-primary);
+        font-weight: 700;
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--border-strong);
+        white-space: nowrap;
+      }
+      tbody td {
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text-secondary);
+        vertical-align: top;
+      }
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+      tbody tr:hover td {
+        background: #f8fafc;
+      }
+      td.col-key {
+        font-weight: 700;
+        color: var(--text-primary);
+        white-space: nowrap;
+      }
+
+      /* Keycap & Inline Code */
+      kbd {
+        display: inline-block;
+        padding: 2px 7px;
+        font-size: 0.82em;
+        font-weight: 700;
+        line-height: 1.4;
+        color: var(--text-primary);
+        background: #ffffff;
+        border: 1px solid var(--border-strong);
+        border-bottom-width: 2px;
+        border-radius: 6px;
+        box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06);
+        white-space: nowrap;
+      }
+      .inline-code {
+        font-size: 0.84em;
+        background: var(--bg-subtle);
+        color: #0f172a;
+        padding: 2px 6px;
+        border-radius: 5px;
+        border: 1px solid var(--border);
+        word-break: break-word;
+      }
+
+      /* Callouts */
+      .callout {
+        border-radius: var(--radius-md);
+        padding: 14px 16px;
+        border: 1px solid var(--border);
+        border-left-width: 4px;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .callout-title {
+        font-weight: 700;
+        font-size: 0.92rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .callout.info {
+        background: var(--bg-soft-blue);
+        border-color: var(--border-blue);
+        border-left-color: var(--accent);
+      }
+      .callout.info .callout-title { color: var(--accent-ink); }
+      .callout.warn {
+        background: var(--bg-soft-amber);
+        border-color: var(--border-amber);
+        border-left-color: #f59e0b;
+      }
+      .callout.warn .callout-title { color: var(--amber-ink); }
+      .callout.danger {
+        background: var(--bg-soft-red);
+        border-color: var(--border-red);
+        border-left-color: #dc2626;
+      }
+      .callout.danger .callout-title { color: var(--red-ink); }
+      .callout.success {
+        background: var(--bg-soft-green);
+        border-color: var(--border-green);
+        border-left-color: #10b981;
+      }
+      .callout.success .callout-title { color: var(--green-ink); }
+
+      /* Screenshots */
+      .shot-figure {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .shot-button {
+        padding: 0;
+        border: none;
+        background: transparent;
+        cursor: zoom-in;
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+        position: relative;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+      }
+      .shot-button img {
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+        max-height: 540px;
+        width: auto;
+      }
+      .shot-button:hover img {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+      }
+      .shot-button:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .shot-caption {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 0.83rem;
+        color: var(--text-muted);
+        padding: 0 2px;
+      }
+      .zoom-hint {
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--accent-ink);
+        background: var(--bg-soft-blue);
+        border: 1px solid var(--border-blue);
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+
+      /* Feature & Exception Grids */
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 14px;
+      }
+      .info-card {
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .info-card h4 {
+        font-size: 0.96rem;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .info-card p, .info-card ul {
+        font-size: 0.87rem;
+        color: var(--text-secondary);
+      }
+      .tag {
+        display: inline-block;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+      .tag-blue { background: #dbeafe; color: #1e40af; }
+      .tag-amber { background: #fef3c7; color: #92400e; }
+      .tag-red { background: #fee2e2; color: #b91c1c; }
+      .tag-green { background: #d1fae5; color: #065f46; }
+      .tag-slate { background: #e2e8f0; color: #334155; }
+
+      /* Exception Case Blocks */
+      .exception-block {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 20px;
+        background: #ffffff;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .exception-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .exception-header h3 {
+        margin: 0;
+        font-size: 1.05rem;
+      }
+
+      /* Details Accordion */
+      .faq-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      details.faq-item {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: #ffffff;
+        overflow: hidden;
+      }
+      details.faq-item summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 13px 16px;
+        font-weight: 700;
+        font-size: 0.93rem;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: #f8fafc;
+        transition: background 0.15s ease;
+      }
+      details.faq-item summary::-webkit-details-marker {
+        display: none;
+      }
+      details.faq-item summary::after {
+        content: "+";
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        flex-shrink: 0;
+      }
+      details.faq-item[open] summary {
+        background: var(--bg-soft-blue);
+        color: var(--accent-ink);
+        border-bottom: 1px solid var(--border-blue);
+      }
+      details.faq-item[open] summary::after {
+        content: "−";
+        color: var(--accent);
+      }
+      .faq-body {
+        padding: 14px 18px;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      /* Native Lightbox Dialog */
+      dialog.lightbox {
+        border: none;
+        border-radius: var(--radius-lg);
+        padding: 16px;
+        max-width: min(94vw, 1140px);
+        max-height: 92vh;
+        background: #ffffff;
+        box-shadow: 0 24px 64px rgba(15, 23, 42, 0.35);
+      }
+      dialog.lightbox::backdrop {
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(3px);
+      }
+      .lightbox-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+      }
+      .lightbox-title {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+      .lightbox-close {
+        border: 1px solid var(--border-strong);
+        background: var(--bg-subtle);
+        color: var(--text-primary);
+        border-radius: 7px;
+        padding: 5px 12px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .lightbox-close:hover {
+        background: var(--border);
+      }
+      .lightbox-img {
+        max-width: 100%;
+        max-height: calc(92vh - 90px);
+        margin: 0 auto;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+      }
+
+      .site-footer {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px 24px 48px;
+        border-top: 1px solid var(--border);
+        color: var(--text-muted);
+        font-size: 0.84rem;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      @media (max-width: 640px) {
+        .hero-card, .doc-section {
+          padding: 20px 18px;
+        }
+      }
+    }
+
+    @media print {
+      .site-header, .toc-sidebar, .hero-actions, .zoom-hint {
+        display: none !important;
+      }
+      .page-shell {
+        display: block;
+        padding: 0;
+      }
+      .doc-section, .hero-card {
+        box-shadow: none;
+        break-inside: avoid;
+        margin-bottom: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">본문으로 바로가기</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img class="brand-mark" src="images/app.png" alt="LightRecorder 아이콘" width="28" height="28">
+        <span>LightRecorder 사용 가이드</span>
+        <span class="version-pill">v1.0.0</span>
+      </div>
+      <nav class="header-nav" aria-label="주요 섹션 이동">
+        <a href="#requirements">실행 환경 · 사양</a>
+        <a href="#overview">화면 구성</a>
+        <a href="#features">핵심 기능</a>
+        <a href="#hotkeys">단축키</a>
+        <a href="#convenience">편의 기능</a>
+        <a href="#exceptions">예외 · 알림 안내</a>
+        <a href="#paths">경로 · 라이선스</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="toc-sidebar" aria-label="문서 목차">
+      <div class="toc-title">목차</div>
+      <ul class="toc-list">
+        <li><a href="#requirements">1. 실행 환경 및 사양</a></li>
+        <li><a href="#overview">2. 화면 구성 한눈에 보기</a></li>
+        <li><a class="toc-sub" href="#compact-mode">간편 화면 (Compact Mode)</a></li>
+        <li><a href="#features">3. 핵심 캡처 및 녹화 기능</a></li>
+        <li><a class="toc-sub" href="#region-capture">영역 지정 &amp; 플로팅 바</a></li>
+        <li><a class="toc-sub" href="#window-capture">프로그램 화면 녹화</a></li>
+        <li><a class="toc-sub" href="#replay-buffer">리플레이 녹화 (RAM 버퍼)</a></li>
+        <li><a class="toc-sub" href="#quality-fps">화질 · 음질 · FPS 측정</a></li>
+        <li><a href="#hotkeys">4. 기본 단축키 · 사용 기능 선택</a></li>
+        <li><a href="#convenience">5. 화면 표시 효과 · 편의 기능</a></li>
+        <li><a href="#exceptions">6. 예외 상황 및 알림 팝업 안내</a></li>
+        <li><a class="toc-sub" href="#ex-replay-retained">리플레이 3분 임시 보관 알림</a></li>
+        <li><a class="toc-sub" href="#ex-crash-dialog">크래시 오류 리포트 팝업</a></li>
+        <li><a class="toc-sub" href="#ex-other-cases">기타 예외 알림 및 문제 해결</a></li>
+        <li><a href="#paths">7. 저장 경로 · 보안 · 라이선스</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="guide-main">
+      <!-- HERO -->
+      <section class="hero-card" aria-labelledby="hero-title">
+        <div class="hero-eyebrow">Windows 10 / 11 전용 · 100% 오프라인 로컬 실행</div>
+        <h1 id="hero-title">LightRecorder v1.0.0 사용자 가이드</h1>
+        <p class="hero-lead">
+          <strong>LightRecorder</strong>는 별도 설치 과정 없이 단일 실행 파일(<code class="inline-code">LightRecorder.exe</code>)로 바로 사용할 수 있는 저부하 고성능 Windows 화면 녹화기입니다.
+          영역 지정·특정 프로그램 단독 녹화, RAM 기반 리플레이 즉시 저장, 스크린샷 캡처 및 ETW 240+ FPS 측정을 한 화면에서 간편하게 다룰 수 있습니다.
+        </p>
+
+        <div class="hero-highlights">
+          <div class="highlight-pill">
+            <strong>단일 EXE 무설치 실행</strong>
+            <span>내장 FFmpeg 자동 검증·추출로 별도 세팅 불필요</span>
+          </div>
+          <div class="highlight-pill">
+            <strong>GPU 하드웨어 가속</strong>
+            <span>NVENC · QSV · AMF 자동 감지 및 Media Foundation 폴백</span>
+          </div>
+          <div class="highlight-pill">
+            <strong>SSD 무소모 리플레이</strong>
+            <span>최근 30~120초를 RAM에만 보관 후 Alt+F10 즉시 저장</span>
+          </div>
+          <div class="highlight-pill">
+            <strong>오프라인 · 안전 설계</strong>
+            <span>외부 서버 전송 없음 · LGPL/MIT 호환 · 강제 종료 복구</span>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn-primary" href="#requirements">실행 환경 및 사양 확인</a>
+          <a class="btn-secondary" href="#overview">화면 구성 보기</a>
+          <a class="btn-secondary" href="#exceptions">예외 · 알림 팝업 안내</a>
+        </div>
+      </section>
+
+      <!-- 1. REQUIREMENTS -->
+      <section id="requirements" class="doc-section">
+        <div class="section-head">
+          <span class="section-num">Section 01</span>
+          <h2>실행 가능한 환경 및 최소 · 권장 사양</h2>
+          <p class="section-desc">설치 없이 바로 실행할 수 있으며, 원활한 GPU 가속 녹화와 리플레이 기능 활용을 위해 아래 사양을 확인해 주세요.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">구분</th>
+                <th scope="col">최소 사양 (기본 동작)</th>
+                <th scope="col">권장 사양 (60fps · 리플레이 · 게임 녹화)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-key">운영체제 (OS)</td>
+                <td>Windows 10 버전 2004 (Build 19041) 이상 <strong>64-bit</strong></td>
+                <td><strong>Windows 11 64-bit</strong> (WGC 창 녹화 노란색 테두리 완전 제거)</td>
+              </tr>
+              <tr>
+                <td class="col-key">필수 런타임</td>
+                <td colspan="2">Microsoft <code class="inline-code">.NET 10.0 Desktop Runtime (x64)</code><br>미설치 PC에서는 최초 실행 시 공식 다운로드 안내 창이 열리며, 설치 후 즉시 실행됩니다.</td>
+              </tr>
+              <tr>
+                <td class="col-key">CPU</td>
+                <td>64-bit 듀얼코어 이상 (Intel Core i3 / AMD Ryzen 3급)</td>
+                <td>64-bit 쿼드코어 이상 (Intel Core i5 / AMD Ryzen 5급 이상)</td>
+              </tr>
+              <tr>
+                <td class="col-key">메모리 (RAM)</td>
+                <td>4GB 이상<br>※ 4GB 이하 환경에서는 <strong>리플레이 기능 자동 비활성화</strong></td>
+                <td><strong>8GB ~ 16GB 이상</strong> (리플레이 최대 120초 버퍼 시 RAM 최대 약 165MB 상한 제어)</td>
+              </tr>
+              <tr>
+                <td class="col-key">GPU / 인코더</td>
+                <td>DirectX 11 지원 GPU + Windows 내장 Media Foundation(<code class="inline-code">h264_mf</code>)</td>
+                <td>하드웨어 인코더 지원 GPU:<br><strong>NVIDIA NVENC</strong> (<code class="inline-code">h264_nvenc</code>) · <strong>Intel QSV</strong> (<code class="inline-code">h264_qsv</code>) · <strong>AMD AMF</strong> (<code class="inline-code">h264_amf</code>)</td>
+              </tr>
+              <tr>
+                <td class="col-key">저장 공간</td>
+                <td>프로그램 및 내장 구성 요소용 약 200MB + <strong>녹화 드라이브 여유 공간 500MB 이상</strong> 필수</td>
+                <td>녹화 영상 보관용 SSD <strong>10GB 이상</strong> 여유 공간</td>
+              </tr>
+              <tr>
+                <td class="col-key">실행 권한</td>
+                <td><strong>일반 사용자 권한</strong> (기본)</td>
+                <td>관리자 권한 실행 게임의 전역 단축키 인식 또는 <strong>ETW 240+ FPS 측정</strong> 시에만 선택적 관리자 재실행</td>
+              </tr>
+              <tr>
+                <td class="col-key">네트워크</td>
+                <td colspan="2"><strong>불필요 (100% 오프라인 로컬 동작)</strong> — 원격 텔레메트리·클라우드 업로드·자동 외부 통신 없음</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout info">
+          <div class="callout-title">최초 실행 시 자동 준비 사항</div>
+          <p>
+            <code class="inline-code">LightRecorder.exe</code>를 처음 실행하면 영상 인코딩에 필요한 내장 LGPL FFmpeg 바이너리가 SHA-256 무결성 검증을 거쳐
+            <code class="inline-code">%LOCALAPPDATA%\LightRecorder\tools\ffmpeg.exe</code>(폴더 접근 제한 시 <code class="inline-code">%TEMP%\LightRecorder\tools\ffmpeg.exe</code>)에 자동 준비됩니다.
+            이미 실행 중인 상태에서 다시 실행하면 중복 실행되지 않고 기존 창이 앞으로 활성화됩니다.
+          </p>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title">Windows 10 이하 환경 참고 (노란색 테두리 정책)</div>
+          <p>
+            Windows 10(Build 19045 이하)은 운영체제 정책상 특정 창 단독 캡처(WGC) 시 노란색 테두리 제거 옵션을 지원하지 않습니다.
+            <strong>영역 지정(전체 화면 포함)</strong> 모드는 DXGI 캡처를 사용해 테두리가 표시되지 않으며, <strong>프로그램 화면 녹화</strong> 및 창 리플레이 모드에서는 Alt+Tab 시 민감 화면 유출을 막기 위해 창 단독 캡처를 유지하면서 화면 안내 문구를 표시합니다.
+          </p>
+        </div>
+      </section>
+
+      <!-- 2. UI OVERVIEW -->
+      <section id="overview" class="doc-section">
+        <div class="section-head">
+          <span class="section-num">Section 02</span>
+          <h2>화면 구성 한눈에 보기</h2>
+          <p class="section-desc">상단 제어 바에서 모든 핵심 동작을 즉시 실행하고, 중앙 4개 탭에서 캡처 대상과 세부 옵션을 설정합니다.</p>
+        </div>
+
+        <figure class="shot-figure">
+          <button type="button" class="shot-button" data-zoom-src="images/01-main-home.png" data-zoom-title="LightRecorder 메인 홈 화면 (라이트 테마)">
+            <img src="images/01-main-home.png" alt="LightRecorder 메인 홈 화면. 상단 제어 바, 4개 탭, 캡처 대상 선택, 리플레이 녹화, 하단 인코더 상태 표시줄이 표시됨" fetchpriority="high" decoding="async">
+          </button>
+          <figcaption class="shot-caption">
+            <span>그림 1. LightRecorder 메인 홈 화면 — 상단 제어 바, 캡처 대상 선택, 리플레이 설정 및 하단 인코더 상태 바</span>
+            <span class="zoom-hint">클릭하여 크게 보기</span>
+          </figcaption>
+        </figure>
+
+        <h3>상단 제어 바 주요 버튼</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">영역 / 아이콘</th>
+                <th scope="col">기능 설명</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-key">상태 배지 &amp; 타이머</td>
+                <td>현재 녹화 상태(대기 중 / 녹화 중 / 일시정지 / 카운트다운)와 경과 시간(<code class="inline-code">00:00:00</code>)을 표시합니다.</td>
+              </tr>
+              <tr>
+                <td class="col-key">스피커 · 마이크</td>
+                <td>녹화 전·중 언제든 클릭해 시스템 사운드와 마이크를 즉시 음소거하거나 다시 켤 수 있습니다.</td>
+              </tr>
+              <tr>
+                <td class="col-key">폴더 열기</td>
+                <td>영상·스크린샷이 저장되는 현재 출력 폴더를 Windows 탐색기로 바로 엽니다.</td>
+              </tr>
+              <tr>
+                <td class="col-key">리플레이 즉시 저장</td>
+                <td>리플레이 버퍼링 중 활성화되며, 대상 비정상 종료 시 <strong>앰버(주황) 색상과 3분 게이지 바</strong>로 강조됩니다.</td>
+              </tr>
+              <tr>
+                <td class="col-key">스크린샷 / 일시정지 / REC</td>
+                <td>현재 대상 화면의 이미지 캡처(<kbd>F11</kbd>), 녹화 일시정지(<kbd>Shift</kbd>+<kbd>F12</kbd>), 녹화 시작·중지(<kbd>F12</kbd>)를 실행합니다.</td>
+              </tr>
+              <tr>
+                <td class="col-key">간편 화면 전환 (<kbd>▲</kbd> / <kbd>▼</kbd>)</td>
+                <td>우측 끝 화살표 버튼으로 상단 제어 바만 남기는 <strong>간편 화면</strong>과 기본 화면을 즉시 전환합니다.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-grid">
+          <div class="info-card">
+            <h4><span class="tag tag-blue">홈</span> 캡처 대상 · 리플레이 · 사용 기능</h4>
+            <p>영역 지정 / 프로그램 화면 선택, 리플레이 ON/OFF, 저장 폴더 변경, 하단 <strong>[사용 기능 선택]</strong>(기능별 단축키 및 켜기/끄기)을 설정합니다.</p>
+          </div>
+          <div class="info-card">
+            <h4><span class="tag tag-slate">화질 · 음질</span> 프리셋 · 인코더 · 이미지 형식</h4>
+            <p>저용량/기본값/고용량 프리셋, CFR/VFR 프레임, GPU 인코더 선택, 시스템·마이크 음량(0~200%), 스크린샷 형식(.jpg/.png/.webp)을 조절합니다.</p>
+          </div>
+          <div class="info-card">
+            <h4><span class="tag tag-slate">편의 기능</span> 시각 효과 · 녹화 동작</h4>
+            <p>실시간 모니터 미리보기로 HUD·마우스·키 입력 효과를 설정하고, 카운트다운·자동 종료·사용자 정의 파일명·트레이·테마를 관리합니다.</p>
+          </div>
+          <div class="info-card">
+            <h4><span class="tag tag-slate">시스템 · 정보</span> 권한 · 진단 · 라이선스</h4>
+            <p>관리자 권한 재실행, 상태 진단 및 과거 오류 리포트 열람, 설정 초기화, 버전 패치노트 및 오픈소스 라이선스를 확인합니다.</p>
+          </div>
+        </div>
+
+        <article id="compact-mode">
+          <h3>간편 화면 (Compact Mode) <span class="sub-badge">화면 공간 절약</span></h3>
+          <p style="font-size:0.92rem; color:var(--text-secondary); margin: 8px 0 12px;">
+            작업 중 메인 창을 작게 띄워 두고 녹화 상태와 오디오 음소거만 제어하고 싶을 때 상단 우측 끝 <strong>[▲]</strong> 버튼을 누르면 중앙 탭과 하단 바가 접혀 상단 제어 바만 남습니다. 다시 <strong>[▼]</strong> 버튼을 누르면 기본 화면으로 복귀합니다.
+          </p>
+          <figure class="shot-figure">
+            <button type="button" class="shot-button" data-zoom-src="images/04-compact-mode.png" data-zoom-title="간편 화면 (Compact Mode) 전환 모습">
+              <img src="images/04-compact-mode.png" alt="상단 제어 바만 남기고 접힌 LightRecorder 간편 화면" loading="lazy" decoding="async">
+            </button>
+            <figcaption class="shot-caption">
+              <span>그림 2. 상단 [▲] 버튼으로 전환한 간편 화면 — 핵심 제어 버튼과 경과 시간만 컴팩트하게 유지</span>
+              <span class="zoom-hint">클릭하여 크게 보기</span>
+            </figcaption>
+          </figure>
+        </article>
+      </section>
+
+      <!-- 3. CORE FEATURES -->
+      <section id="features" class="doc-section">
+        <div class="section-head">
+          <span class="section-num">Section 03</span>
+          <h2>핵심 캡처 및 녹화 기능</h2>
+          <p class="section-desc">수동 녹화 2가지 모드와 상시 대기 리플레이 녹화, 화질·음질 및 FPS 측정 기능을 안내합니다.</p>
+        </div>
+
+        <article id="region-capture">
+          <h3>3-1. 영역 지정 (전체 화면 포함) <span class="sub-badge">DXGI 캡처</span></h3>
+          <p style="font-size:0.92rem; color:var(--text-secondary); margin: 8px 0 12px;">
+            홈 탭에서 <strong>[영역 지정]</strong>을 선택하면 화면 위에 투명 녹화 프레임과 상단 플로팅 컨트롤 바가 나타납니다.
+            프레임 안쪽 영역만 정확히 촬영되며, <strong>테두리와 플로팅 컨트롤 바는 실제 녹화 영상에 포함되지 않습니다.</strong>
+          </p>
+
+          <figure class="shot-figure">
+            <button type="button" class="shot-button" data-zoom-src="images/02-region-overlay.png" data-zoom-title="영역 지정 프레임 및 상단 플로팅 컨트롤 바">
+              <img src="images/02-region-overlay.png" alt="화면 위 녹화 영역 파란색 테두리와 상단 다크 플로팅 컨트롤 바" loading="lazy" decoding="async">
+            </button>
+            <figcaption class="shot-caption">
+              <span>그림 3. 영역 지정 프레임 및 플로팅 컨트롤 바 — 규격 해상도 선택, 창 자동 감지, 전체 화면 전환, 오디오/녹화 제어 지원</span>
+              <span class="zoom-hint">클릭하여 크게 보기</span>
+            </figcaption>
+          </figure>
+
+          <ul class="clean-list" style="margin-top: 12px;">
+            <li><strong>빠른 영역 맞춤:</strong> 플로팅 바의 과녁 아이콘으로 마우스 아래 창을 자동 감지하거나, 모니터 아이콘으로 현재 모니터 전체 화면을 한 번에 채울 수 있습니다.</li>
+            <li><strong>규격 해상도 &amp; 최근 영역:</strong> 해상도 드롭다운·통합 메뉴(<code class="inline-code">☰</code>)에서 16:9(1920×1080 등), 9:16 쇼츠, 4:3 프리셋, 직접 픽셀 입력 및 최근 사용 영역 5개를 바로 불러옵니다.</li>
+            <li><strong>정밀 조작 &amp; 실시간 이동:</strong> 키보드 방향키로 <strong>2px 단위</strong> 미세 조정, <kbd>Shift</kbd> 드래그로 비율 고정 크기 조절이 가능하며, <strong>녹화 진행 중에도 상단 바를 끌어 캡처 영역을 실시간 이동</strong>할 수 있습니다.</li>
+          </ul>
+        </article>
+
+        <article id="window-capture">
+          <h3>3-2. 프로그램 화면 녹화 <span class="sub-badge">WGC 창 단독 분리</span></h3>
+          <ul class="clean-list" style="margin-top: 8px;">
+            <li><strong>다른 창에 가려지지 않는 단독 촬영:</strong> 게임·브라우저·메신저 중 선택한 프로그램 1개만 분리 녹화하므로, 위에 다른 창을 띄워도 선택한 창 화면만 깨끗하게 기록됩니다.</li>
+            <li><strong>PC 자원 부하순 그룹 정렬 &amp; 클릭 선택:</strong> 실행 중인 창 목록을 CPU·RAM 사용량 상위 순 및 동일 프로그램 그룹으로 정렬해 보여주며, <strong>[창 클릭 선택]</strong>으로 원하는 창을 직접 클릭해 지정할 수 있습니다.</li>
+            <li><strong>활성 창 자동 추적:</strong> 마우스 클릭이나 <kbd>Alt</kbd>+<kbd>Tab</kbd>으로 전환한 창을 자동 선택하는 옵션을 켜고 끌 수 있습니다.</li>
+          </ul>
+        </article>
+
+        <article id="replay-buffer">
+          <h3>3-3. 리플레이 녹화 (하이라이트 즉시 저장) <span class="sub-badge">SSD 수명 보호</span></h3>
+          <p style="font-size:0.92rem; color:var(--text-secondary); margin: 8px 0 12px;">
+            평소에는 수동 녹화를 켜지 않아도 최근 <strong>30 / 60 / 90 / 120초</strong> 구간을 PC 메모리(RAM) 원형 버퍼에만 순환 보관합니다.
+            중요한 버그 재현이나 명장면 직후 <kbd>Alt</kbd>+<kbd>F10</kbd>을 누르면 직전 장면이 즉시 MP4 파일로 저장됩니다.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">리플레이 방식</th>
+                  <th scope="col">동작 방식 및 추천 용도</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="col-key">활성화된 게임 창 리플레이</td>
+                  <td>DirectX / Vulkan / Unity / Unreal 등 게임 프로세스를 자동 감지해 버퍼링합니다. 일반 브라우저·메신저로 Alt+Tab해도 대상이 불필요하게 바뀌지 않습니다.</td>
+                </tr>
+                <tr>
+                  <td class="col-key">지정 프로그램 리플레이</td>
+                  <td>실행 중인 특정 창을 고르거나 드롭다운 하단의 <strong>[찾아보기 (직접 경로 지정)]</strong>으로 <code class="inline-code">.exe</code>를 지정해 두면, 해당 프로그램이 실행될 때마다 자동으로 리플레이를 준비합니다.</td>
+                </tr>
+                <tr>
+                  <td class="col-key">전체 화면 리플레이</td>
+                  <td>지정한 모니터 전체 화면을 상시 버퍼링합니다. (민감한 정보 노출에 유의해 주세요.)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout info" style="margin-top: 10px;">
+            <div class="callout-title">리플레이 동작 참고</div>
+            <p>수동 녹화를 시작하면 리플레이 버퍼는 충돌 방지를 위해 잠시 대기 상태가 되며, 수동 녹화가 끝나면 자동으로 다시 버퍼링을 재개합니다. 대상 프로그램이 비정상 종료되어도 직전 버퍼를 <strong>3분간 임시 보관</strong>합니다. (<a href="#ex-replay-retained">상세 안내 보기</a>)</p>
+          </div>
+        </article>
+
+        <article id="quality-fps">
+          <h3>3-4. 화질 · 음질 · 스크린샷 및 ETW FPS 측정</h3>
+          <div class="table-wrap" style="margin-top: 8px;">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">프리셋</th>
+                  <th scope="col">영상 품질 (Q)</th>
+                  <th scope="col">프레임</th>
+                  <th scope="col">오디오</th>
+                  <th scope="col">기본 스크린샷 형식</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="col-key">저용량 (Low Size)</td>
+                  <td>40</td>
+                  <td>30fps (CFR)</td>
+                  <td>96 kbps</td>
+                  <td><code class="inline-code">.jpg</code></td>
+                </tr>
+                <tr>
+                  <td class="col-key">기본값 (Default)</td>
+                  <td>60</td>
+                  <td>30fps (CFR)</td>
+                  <td>128 kbps</td>
+                  <td><code class="inline-code">.jpg</code></td>
+                </tr>
+                <tr>
+                  <td class="col-key">고용량 (High Size)</td>
+                  <td>80</td>
+                  <td>60fps (CFR)</td>
+                  <td>128 kbps</td>
+                  <td><code class="inline-code">.png</code> (무손실)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="clean-list" style="margin-top: 12px;">
+            <li><strong>CFR / VFR 및 자동 인코더 폴백:</strong> 정지 화면이 많은 문서·업무 녹화는 <strong>VFR(가변 프레임)</strong>로 용량을 절약할 수 있으며, GPU 인코더 초기화 실패 시 자동으로 Windows 내장 <code class="inline-code">h264_mf</code>로 전환됩니다.</li>
+            <li><strong>스크린샷 3종 형식 &amp; 클립보드 복사:</strong> <code class="inline-code">.jpg</code>, <code class="inline-code">.png</code>, <code class="inline-code">.webp</code> 중 선택할 수 있으며 캡처 즉시 파일 저장과 동시에 클립보드에 복사되어 메신저에 <kbd>Ctrl</kbd>+<kbd>V</kbd>로 바로 붙여넣을 수 있습니다.</li>
+            <li><strong>ETW 기반 240+ FPS 표기 및 벤치마크 측정 (<kbd>F9</kbd>):</strong> 홈 탭 하단 <strong>[사용 기능 선택]</strong>에서 활성화(관리자 권한 필요)하면 모니터 주사율 제한 없이 240fps 이상을 정밀 측정합니다. 측정 결과는 <code class="inline-code">저장 폴더\Benchmarks\{프로세스명}_{시각}_fps.csv</code>에 Min/Max/Avg/1% Low/0.1% Low 및 Frametime이 통합 기록되며, FPS 숫자는 녹화 영상과 스크린샷에도 직접 합성됩니다.</li>
+          </ul>
+        </article>
+      </section>
+
+      <!-- 4. HOTKEYS -->
+      <section id="hotkeys" class="doc-section">
+        <div class="section-head">
+          <span class="section-num">Section 04</span>
+          <h2>기본 전역 단축키 및 사용 기능 선택</h2>
+          <p class="section-desc">홈 탭 최하단의 <strong>[사용 기능 선택]</strong> 카드에서 각 기능의 사용 여부(ON/OFF)와 단축키를 자유롭게 변경할 수 있습니다.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">기능</th>
+                <th scope="col">기본 단축키</th>
+                <th scope="col">기본 상태</th>
+                <th scope="col">비고</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-key">녹화 시작 / 중지</td>
+                <td><kbd>F12</kbd></td>
+                <td><span class="tag tag-green">ON</span></td>
+                <td>카운트다운 중 다시 누르면 녹화 예약 취소</td>
+              </tr>
+              <tr>
+                <td class="col-key">녹화 일시정지 / 재개</td>
+                <td><kbd>Shift</kbd> + <kbd>F12</kbd></td>
+                <td><span class="tag tag-green">ON</span></td>
+                <td>영상 녹화가 꺼지면 함께 자동 비활성화(다시 켜면 복원)</td>
+              </tr>
+              <tr>
+                <td class="col-key">스크린샷 캡처</td>
+                <td><kbd>F11</kbd></td>
+                <td><span class="tag tag-green">ON</span></td>
+                <td>현재 캡처 대상 저장 + 클립보드 자동 복사</td>
+              </tr>
+              <tr>
+                <td class="col-key">리플레이 즉시 저장</td>
+                <td><kbd>Alt</kbd> + <kbd>F10</kbd></td>
+                <td><span class="tag tag-green">ON</span></td>
+                <td>리플레이 활성화 및 버퍼링/3분 임시 보관 중 동작</td>
+              </tr>
+              <tr>
+                <td class="col-key">FPS 측정 시작 / 중지</td>
+                <td><kbd>F9</kbd></td>
+                <td><span class="tag tag-slate">OFF</span></td>
+                <td><strong>관리자 권한 필요</strong> · 프로그램 화면 녹화 대상 지정 시 동작</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout info">
+          <div class="callout-title">미사용 기능 정리 연동</div>
+          <p>
+            사용하지 않는 기능의 체크를 해제하면 해당 전역 단축키 감지가 중단되고, 상단 제어 바·플로팅 컨트롤 바·트레이 메뉴에서도 불필요한 버튼이 숨겨져 더욱 깔끔하게 사용할 수 있습니다.
+            예를 들어 <strong>스크린샷만 켜 둔 상태</strong>에서는 상태 오버레이(HUD)도 <code class="inline-code">스크린샷 대기 · F11</code> 전용 모드로 자동 전환됩니다.
+          </p>
+        </div>
+      </section>
+
+      <!-- 5. CONVENIENCE -->
+      <section id="convenience" class="doc-section">
+        <div class="section-head">
+          <span class="section-num">Section 05</span>
+          <h2>화면 표시 효과 및 편의 기능</h2>
+          <p class="section-desc"><strong>[편의 기능]</strong> 탭은 <strong>화면 표시 효과</strong>와 <strong>동작 · 환경 설정</strong> 두 서브 탭으로 구성되어 있습니다.</p>
+        </div>
+
+        <figure class="shot-figure">
+          <button type="button" class="shot-button" data-zoom-src="images/03-convenience-preview.png" data-zoom-title="편의 기능 탭 — 화면 표시 효과 실시간 모니터 미리보기">
+            <img src="images/03-convenience-preview.png" alt="편의 기능 탭 상단의 16:9 모니터 실시간 미리보기 예시 화면과 HUD, 마우스, 키 입력 상태 요약" loading="lazy" decoding="async">
+          </button>
+          <figcaption class="shot-caption">
+            <span>그림 4. 편의 기능 탭 — 옵션을 바꿀 때마다 16:9 모니터 예시 화면에서 HUD·마우스·키 입력 효과를 즉시 확인 가능</span>
+            <span class="zoom-hint">클릭하여 크게 보기</span>
+          </figcaption>
+        </figure>
+
+        <div class="card-grid">
+          <div class="info-card">
+            <h4>상태 오버레이 (HUD)</h4>
+            <p><strong>표시 방식:</strong> 항상 표시 / 녹화 중에만 / 끄기<br>
+            <strong>스타일:</strong> 간단히(도형 심볼) / 자세히(시간·용량·단축키) / FPS 표기(투명 배경 외곽선 숫자)<br>
+            <strong>위치:</strong> 녹화 영역·창 따라가기 / 모니터 모서리 고정 / 마우스 직접 이동</p>
+          </div>
+          <div class="info-card">
+            <h4>마우스 &amp; 키 입력 오버레이</h4>
+            <p><strong>마우스:</strong> 커서 표시 및 클릭 시 원형 물결 하이라이트 지원<br>
+            <strong>키 입력:</strong> <em>자막 형태</em>(순차 누적 후 자동 숨김) 또는 <em>키보드 레이아웃</em>(풀배열 · 텐키리스 · 원하는 키만 고르는 사용자 지정) 지원</p>
+          </div>
+          <div class="info-card">
+            <h4>녹화 동작 제어</h4>
+            <p><strong>3초 카운트다운</strong>(재클릭/F12 취소), <strong>예약 자동 종료</strong>(프리셋 및 1~1440분 직접 입력), 시작·종료 비프음, <strong>사용자 정의 파일명 규칙</strong>(<code class="inline-code">{프로세스명}_yyyymmdd_HHmmss</code>) 및 <strong>녹화 전 파일명 묻기</strong>를 독립적으로 설정합니다.</p>
+          </div>
+          <div class="info-card">
+            <h4>창 · 트레이 · 테마 · 빠른 공유</h4>
+            <p>녹화 시작 시 메인 창 숨김, 트레이 최소화, <strong>라이트/다크 실시간 테마</strong> 전환을 지원하며, 녹화 직후 하단 바의 <strong>[▶ 재생]</strong> 및 <strong>[영상 파일 복사]</strong>(메신저 <kbd>Ctrl</kbd>+<kbd>V</kbd> 첨부)를 바로 이용할 수 있습니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. EXCEPTIONS & ALERTS -->
+      <section id="exceptions" class="doc-section">
+        <div class="section-head">
+          <span class="section-num">Section 06</span>
+          <h2>예외 상황 · 알림 팝업 및 문제 해결 가이드</h2>
+          <p class="section-desc">예기치 않은 프로그램 종료, 리플레이 대상 크래시, 창 최소화, 저장 공간 부족 등 특수 상황에서 표시되는 팝업·토스트와 대처 방법입니다.</p>
+        </div>
+
+        <!-- 6-1. Replay Retained Buffer -->
+        <article id="ex-replay-retained" class="exception-block">
+          <div class="exception-header">
+            <h3>6-1. 리플레이 대상 비정상·강제 종료 시 3분 임시 보관 알림</h3>
+            <span class="tag tag-amber">임시 보관 · 토스트 · 버튼 강조</span>
+          </div>
+          <p style="font-size:0.92rem; color:var(--text-secondary);">
+            리플레이 녹화가 켜진 상태에서 게임이나 지정 프로그램이 <strong>갑자기 꺼지거나 응답 없음 후 강제 종료</strong>되면, LightRecorder가 크래시 직전의 마지막 버퍼를 즉시 버리지 않고 <strong>메모리에 3분간 유예 보관</strong>합니다. (사용자가 정상 종료한 경우에는 불필요한 알림이 뜨지 않도록 자동 필터링됩니다.)
+          </p>
+
+          <figure class="shot-figure">
+            <button type="button" class="shot-button" data-zoom-src="images/05-replay-retained-toast.png" data-zoom-title="리플레이 3분 임시 보관 시 화면 구석 토스트 · 상단 앰버 강조 버튼 · 하단 경고 배너">
+              <img src="images/05-replay-retained-toast.png" alt="리플레이 대상 강제 종료 시 표시되는 화면 구석 경고 토스트, 상단 앰버 강조 리플레이 버튼 및 3분 게이지 바, 하단 인앱 경고 토스트" loading="lazy" decoding="async">
+            </button>
+            <figcaption class="shot-caption">
+              <span>그림 5. 리플레이 3분 임시 보관 상태 — ① 화면 구석 토스트 ② 상단 리플레이 버튼 앰버 강조·잔여 게이지 바 ③ 메인 창 하단 경고 배너</span>
+              <span class="zoom-hint">클릭하여 크게 보기</span>
+            </figcaption>
+          </figure>
+
+          <div class="callout warn">
+            <div class="callout-title">임시 보관 중 확인 및 저장 방법</div>
+            <ul class="clean-list">
+              <li><strong>동시 알림 표시:</strong> 화면 구석 4초 경고 토스트, Windows 시스템 트레이 알림, 메인 창 하단 경고 배너가 함께 출력되며 상단 리플레이 버튼이 <strong>주황색(앰버) + 우상단 알림 점 + 3분 잔여 게이지 바</strong>로 바뀝니다.</li>
+              <li><strong>즉시 저장:</strong> 3분 이내에 <kbd>Alt</kbd>+<kbd>F10</kbd>을 누르거나 상단 강조 버튼을 클릭하면 종료 직전 장면이 MP4로 저장되고, 저장이 끝나는 즉시 임시 버퍼와 강조 표시가 깔끔하게 해제됩니다.</li>
+              <li><strong>15초 덮어쓰기 보호:</strong> 크래시 직후 다른 창으로 포커스가 넘어가거나 게임을 바로 재실행하더라도 15초 동안은 기존 크래시 직전 버퍼가 덮어쓰이지 않도록 보호합니다.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 6-2. Crash Error Report Dialog -->
+        <article id="ex-crash-dialog" class="exception-block">
+          <div class="exception-header">
+            <h3>6-2. 프로그램 예기치 않은 오류(크래시) 안내 팝업</h3>
+            <span class="tag tag-red">진단 리포트 자동 생성</span>
+          </div>
+          <p style="font-size:0.92rem; color:var(--text-secondary);">
+            실행 중 예기치 않은 예외나 인코더 오류가 발생하면 아래 <strong>오류 리포트 안내</strong> 팝업이 열리며, OS·모니터 DPI·GPU·인코더·설정값·FFmpeg 로그·예외 스택을 정리한 마크다운 파일이 로컬 폴더에 자동 기록됩니다.
+          </p>
+
+          <figure class="shot-figure">
+            <button type="button" class="shot-button" data-zoom-src="images/06-crash-error-dialog.png" data-zoom-title="오류 발생 시 표시되는 진단 리포트 안내 팝업 (ErrorReportDialog)">
+              <img src="images/06-crash-error-dialog.png" alt="예기치 않은 문제가 발생했습니다 빨간 제목과 열람할 기록 콤보박스, 마스킹된 마크다운 리포트, 리포트 내용 복사 및 로그 폴더 열기 버튼이 있는 팝업" loading="lazy" decoding="async">
+            </button>
+            <figcaption class="shot-caption">
+              <span>그림 6. 예기치 않은 오류 발생 시 표시되는 오류 리포트 안내 팝업 — 개인정보 자동 마스킹 및 원클릭 복사 지원</span>
+              <span class="zoom-hint">클릭하여 크게 보기</span>
+            </figcaption>
+          </figure>
+
+          <div class="callout danger">
+            <div class="callout-title">오류 팝업 발생 시 대처 절차</div>
+            <ul class="clean-list">
+              <li><strong>개인정보 자동 마스킹:</strong> 리포트 본문과 경로에 포함된 Windows 사용자 계정명은 자동으로 <code class="inline-code">&lt;USER&gt;</code>로 치환되며, 외부 서버로 자동 전송되지 않습니다.</li>
+              <li><strong>관리자 전달 방법:</strong> 팝업 하단의 <strong>[리포트 내용 복사]</strong>를 눌러 문의 창에 바로 붙여넣거나, <strong>[로그 폴더 열기]</strong>로 <code class="inline-code">error_report_*.md</code> 파일을 첨부해 전달해 주세요. (오래된 오류 로그는 최신 25건만 자동 유지됩니다.)</li>
+              <li><strong>평시 상태 확인:</strong> 오류가 없는 상태에서도 <strong>[시스템 · 정보]</strong> 탭에서 진단 리포트 창을 열어 현재 PC 인코더 상태나 과거 오류 기록을 확인할 수 있습니다.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 6-3. Other Exception Cases -->
+        <article id="ex-other-cases">
+          <h3>6-3. 그 밖의 예외 팝업 · 알림 토스트 및 문제 해결</h3>
+          <div class="faq-list" style="margin-top: 10px;">
+            <details class="faq-item" open>
+              <summary>[팝업] PC 정전 · 강제 종료 후 재실행 시 — "미완성 녹화 파일 복구"</summary>
+              <div class="faq-body">
+                <p><strong>발생 상황:</strong> 녹화 중 PC 전원이 꺼지거나 강제 종료되어 마무리되지 못한 임시 녹화 파일이 출력 폴더에 남아 있는 경우, 다음 실행 시 <em>"이전 실행에서 비정상 종료로 남아있는 미완성 녹화 파일 N건을 발견했습니다. 지금 재생 가능한 MP4 파일로 복구할까요?"</em> 팝업이 자동으로 뜹니다.</p>
+                <p><strong>대처 방법:</strong> <strong>[예]</strong>를 누르면 내장 FFmpeg이 손상된 세그먼트를 재생 가능한 MP4로 자동 복구한 뒤 완료 안내 창을 띄워 줍니다. (Windows 정상 종료·절전 진입 시에도 녹화 중인 파일을 자동으로 안전 마무리하도록 보호합니다.)</p>
+              </div>
+            </details>
+
+            <details class="faq-item" open>
+              <summary>[토스트] 프로그램 화면 녹화 중 대상 창 최소화 — "마지막 화면으로 녹화가 이어집니다"</summary>
+              <div class="faq-body">
+                <p><strong>발생 상황:</strong> <strong>[프로그램 화면 녹화]</strong> 진행 중 녹화 대상 창을 최소화하면, Windows 그래픽 캡처 특성상 새 프레임이 갱신되지 않습니다. 이때 HUD 켜기/끄기 여부와 무관하게 화면 구석 4초 토스트, 시스템 트레이 알림, 하단 경고 배너가 세션당 1회 표시됩니다.</p>
+                <p><strong>대처 방법:</strong> 녹화는 끊기지 않고 마지막 화면을 유지하며 이어집니다. 최소화한 창을 다시 띄우면 즉시 정상 화면으로 녹화가 계속됩니다. (일시정지 상태에서 최소화한 뒤 재개할 때도 동일하게 안내됩니다.)</p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>[팝업] "디스크 용량 부족" (500MB 미만)</summary>
+              <div class="faq-body">
+                <p><strong>발생 상황:</strong> 녹화를 시작하려는 드라이브의 남은 용량이 500MB 미만이면 파일 손상을 막기 위해 녹화 시작을 사전 차단하고 안내 팝업을 표시합니다.</p>
+                <p><strong>대처 방법:</strong> 디스크 여유 공간을 확보하거나 홈 탭의 <strong>[저장 위치]</strong>를 여유 공간이 충분한 드라이브로 변경해 주세요.</p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>[팝업] "내장 구성 요소 필요" — 실행 또는 영상 저장 차단 (백신 오탐)</summary>
+              <div class="faq-body">
+                <p><strong>발생 상황:</strong> 최초 실행 시 내장 FFmpeg 자동 추출이 사내 보안 프로그램(백신)이나 Windows Defender에 의해 차단되면 영상 저장/인코딩이 시작되지 않고 안내 팝업이 표시됩니다.</p>
+                <p><strong>대처 방법:</strong> 보안 프로그램 격리 목록에서 <code class="inline-code">LightRecorder.exe</code> 및 <code class="inline-code">%LOCALAPPDATA%\LightRecorder\tools\ffmpeg.exe</code>를 예외 허용한 뒤 프로그램을 다시 실행해 주세요.</p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>[권한] 관리자 권한 게임에서 단축키가 먹히지 않거나 FPS 측정이 켜지지 않을 때</summary>
+              <div class="faq-body">
+                <p><strong>원인:</strong> Windows 보안 정책(UIPI)상 일반 권한 앱은 관리자 권한으로 실행된 게임 창의 키 입력을 가로챌 수 없으며, ETW 커널 FPS 추적 역시 관리자 권한을 요구합니다.</p>
+                <p><strong>대처 방법:</strong> <strong>[시스템 · 정보]</strong> 탭의 <strong>[관리자 권한으로 다시 실행]</strong> 버튼을 눌러 UAC 승인을 진행해 주세요. (녹화가 진행 중일 때는 <em>"현재 진행 중인 녹화를 먼저 안전하게 저장한 뒤 관리자 권한으로 다시 실행할까요?"</em> 확인 팝업이 먼저 표시됩니다.)</p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>[확인 팝업] 중복 단축키 설정 불가 · 녹화 중 종료/모드 전환 보호</summary>
+              <div class="faq-body">
+                <p><strong>중복 단축키 차단:</strong> 이미 다른 기능에 배정된 키 조합을 입력하면 <em>"중복 단축키 설정 불가"</em> 팝업으로 충돌을 막아 줍니다.</p>
+                <p><strong>녹화 중 종료·전환 확인:</strong> 녹화 또는 일시정지 상태에서 창을 닫거나 캡처 모드를 바꾸려 하면 안전 저장·중지 여부를 묻는 확인 팝업이 떠서 실수로 녹화가 날아가는 것을 방지합니다.</p>
+              </div>
+            </details>
+          </div>
+        </article>
+      </section>
+
+      <!-- 7. PATHS, SECURITY & LICENSE -->
+      <section id="paths" class="doc-section">
+        <div class="section-head">
+          <span class="section-num">Section 07</span>
+          <h2>저장 경로 · 보안 및 오픈소스 라이선스</h2>
+          <p class="section-desc">모든 결과물과 설정·로그는 사용자 PC 로컬에만 저장되며, 상업·사내 배포에 제약이 없는 LGPL/MIT 호환 구성을 따릅니다.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">항목</th>
+                <th scope="col">기본 저장 위치</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-key">녹화 영상 · 스크린샷</td>
+                <td><code class="inline-code">내 비디오\LightRecorder</code> (홈 탭에서 자유 변경 가능)</td>
+              </tr>
+              <tr>
+                <td class="col-key">FPS 벤치마크 CSV</td>
+                <td><code class="inline-code">선택한 저장 폴더\Benchmarks\{프로세스명}_{시각}_fps.csv</code></td>
+              </tr>
+              <tr>
+                <td class="col-key">사용자 설정 파일</td>
+                <td><code class="inline-code">%LOCALAPPDATA%\LightRecorder\config.json</code></td>
+              </tr>
+              <tr>
+                <td class="col-key">자동 추출 FFmpeg</td>
+                <td><code class="inline-code">%LOCALAPPDATA%\LightRecorder\tools\ffmpeg.exe</code> (권한 제한 시 <code class="inline-code">%TEMP%\LightRecorder\tools\</code> 폴백)</td>
+              </tr>
+              <tr>
+                <td class="col-key">진단 · 오류 로그</td>
+                <td><code class="inline-code">%LOCALAPPDATA%\LightRecorder\Logs\</code> (최신 25건 유지 · 계정명 <code class="inline-code">&lt;USER&gt;</code> 자동 마스킹)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout success">
+          <div class="callout-title">보안 및 오픈소스 라이선스 준수 (GPL 전용 구성 미포함)</div>
+          <p>
+            LightRecorder는 100% 오프라인으로 동작하며 외부 서버로 어떠한 데이터도 전송하지 않습니다.
+            내장 <strong>FFmpeg (LGPL v2.1 호환 빌드, <code class="inline-code">--enable-gpl</code> 미포함)</strong>, <strong>NAudio.Wasapi (MIT)</strong>, <strong>Vortice.Direct3D11 / DXGI (MIT)</strong>만 사용하며,
+            상세 라이선스 전문은 동봉된 <code class="inline-code">OPEN_SOURCE_LICENSE.txt</code> 및 <code class="inline-code">보안_및_라이선스_안내.md</code>에서 확인할 수 있습니다.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <span>Copyright &copy; 2026 LightRecorder. All rights reserved.</span>
+    <span>LightRecorder v1.0.0 사용자 가이드 · 100% 오프라인 로컬 열람 지원</span>
+  </footer>
+
+  <!-- 스크린샷 확대 보기용 네이티브 <dialog> 라이트박스 -->
+  <dialog id="image-lightbox" class="lightbox" aria-labelledby="lightbox-caption">
+    <div class="lightbox-head">
+      <span id="lightbox-caption" class="lightbox-title">스크린샷 크게 보기</span>
+      <button type="button" class="lightbox-close" id="lightbox-close-btn">닫기 (ESC)</button>
+    </div>
+    <img id="lightbox-img" class="lightbox-img" src="" alt="">
+  </dialog>
+
+  <script>
+    (() => {
+      // 1. 스크린샷 클릭 시 네이티브 <dialog> 확대 보기
+      const dialog = document.getElementById("image-lightbox");
+      const dialogImg = document.getElementById("lightbox-img");
+      const dialogCaption = document.getElementById("lightbox-caption");
+      const closeBtn = document.getElementById("lightbox-close-btn");
+
+      document.querySelectorAll(".shot-button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const src = btn.getAttribute("data-zoom-src") || "";
+          const title = btn.getAttribute("data-zoom-title") || "스크린샷 크게 보기";
+          const imgEl = btn.querySelector("img");
+          dialogImg.src = src;
+          dialogImg.alt = imgEl ? imgEl.alt : title;
+          dialogCaption.textContent = title;
+          if (typeof dialog.showModal === "function") {
+            dialog.showModal();
+          }
+        });
+      });
+
+      closeBtn.addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", (e) => {
+        if (e.target === dialog) {
+          dialog.close();
+        }
+      });
+
+      // 2. 좌측 목차 현재 섹션 하이라이트 (IntersectionObserver)
+      const tocLinks = Array.from(document.querySelectorAll(".toc-list a"));
+      const linkById = new Map(
+        tocLinks.map((a) => [a.getAttribute("href").slice(1), a])
+      );
+      const observed = Array.from(linkById.keys())
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+
+      if ("IntersectionObserver" in window && observed.length > 0) {
+        let activeId = observed[0].id;
+        const setActive = (id) => {
+          if (!linkById.has(id)) return;
+          activeId = id;
+          tocLinks.forEach((a) => a.classList.remove("is-active"));
+          linkById.get(id).classList.add("is-active");
+        };
+        setActive(activeId);
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((entry) => entry.isIntersecting)
+              .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+            if (visible.length > 0) {
+              setActive(visible[0].target.id);
+            }
+          },
+          { rootMargin: "-76px 0px -65% 0px", threshold: 0.01 }
+        );
+        observed.forEach((el) => observer.observe(el));
+      }
+    })();
+  </script>
+</body>
+</html>

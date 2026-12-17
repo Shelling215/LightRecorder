@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
-  <title>LightRecorder v1.0.0 사용 가이드</title>
+  <title>LightRecorder v1.3.0 사용 가이드</title>
   <style>
     @layer reset, tokens, layout, components, utilities;
 
@@ -787,7 +787,7 @@
       <div class="brand">
         <img class="brand-mark" src="images/app.png" alt="LightRecorder 아이콘" width="28" height="28">
         <span>LightRecorder 사용 가이드</span>
-        <span class="version-pill">v1.0.0</span>
+        <span class="version-pill">v1.3.0</span>
       </div>
       <nav class="header-nav" aria-label="주요 섹션 이동">
         <a href="#requirements">실행 환경 · 사양</a>
@@ -818,6 +818,7 @@
         <li><a href="#exceptions">6. 예외 상황 및 알림 팝업 안내</a></li>
         <li><a class="toc-sub" href="#ex-replay-retained">리플레이 3분 임시 보관 알림</a></li>
         <li><a class="toc-sub" href="#ex-crash-dialog">크래시 오류 리포트 팝업</a></li>
+        <li><a class="toc-sub" href="#ex-recovery-center">점검 · 복구 센터 · 파일 복구</a></li>
         <li><a class="toc-sub" href="#ex-other-cases">기타 예외 알림 및 문제 해결</a></li>
         <li><a href="#paths">7. 저장 경로 · 보안 · 라이선스</a></li>
       </ul>
@@ -827,7 +828,7 @@
       <!-- HERO -->
       <section class="hero-card" aria-labelledby="hero-title">
         <div class="hero-eyebrow">Windows 10 / 11 전용 · 100% 오프라인 로컬 실행</div>
-        <h1 id="hero-title">LightRecorder v1.0.0 사용자 가이드</h1>
+        <h1 id="hero-title">LightRecorder v1.3.0 사용자 가이드</h1>
         <p class="hero-lead">
           <strong>LightRecorder</strong>는 별도 설치 과정 없이 단일 실행 파일(<code class="inline-code">LightRecorder.exe</code>)로 바로 사용할 수 있는 저부하 고성능 Windows 화면 녹화기입니다.
           영역 지정·특정 프로그램 단독 녹화, RAM 기반 리플레이 즉시 저장, 스크린샷 캡처 및 ETW 240+ FPS 측정을 한 화면에서 간편하게 다룰 수 있습니다.
@@ -1008,7 +1009,7 @@
           </div>
           <div class="info-card">
             <h4><span class="tag tag-slate">시스템 · 정보</span> 권한 · 진단 · 라이선스</h4>
-            <p>관리자 권한 재실행, 상태 진단 및 과거 오류 리포트 열람, 설정 초기화, 버전 패치노트 및 오픈소스 라이선스를 확인합니다.</p>
+            <p>관리자 권한 재실행, <strong>점검 · 복구 센터</strong>(상태 진단 · 오류 기록 · 미완성 녹화 파일 복구), 설정 초기화, 버전 패치노트 및 오픈소스 라이선스를 확인합니다.</p>
           </div>
         </div>
 
@@ -1305,7 +1306,7 @@
 
           <figure class="shot-figure">
             <button type="button" class="shot-button" data-zoom-src="images/06-crash-error-dialog.png" data-zoom-title="오류 발생 시 표시되는 진단 리포트 안내 팝업 (ErrorReportDialog)">
-              <img src="images/06-crash-error-dialog.png" alt="예기치 않은 문제가 발생했습니다 빨간 제목과 열람할 기록 콤보박스, 마스킹된 마크다운 리포트, 리포트 내용 복사 및 로그 폴더 열기 버튼이 있는 팝업" loading="lazy" decoding="async">
+              <img src="images/06-crash-error-dialog.png" alt="예기치 않은 문제가 발생했습니다 빨간 제목과 마스킹된 마크다운 리포트, 리포트 내용 복사 및 로그 폴더 열기 버튼이 있는 팝업" loading="lazy" decoding="async">
             </button>
             <figcaption class="shot-caption">
               <span>그림 6. 예기치 않은 오류 발생 시 표시되는 오류 리포트 안내 팝업 — 개인정보 자동 마스킹 및 원클릭 복사 지원</span>
@@ -1318,20 +1319,52 @@
             <ul class="clean-list">
               <li><strong>개인정보 자동 마스킹:</strong> 리포트 본문과 경로에 포함된 Windows 사용자 계정명은 자동으로 <code class="inline-code">&lt;USER&gt;</code>로 치환되며, 외부 서버로 자동 전송되지 않습니다.</li>
               <li><strong>관리자 전달 방법:</strong> 팝업 하단의 <strong>[리포트 내용 복사]</strong>를 눌러 문의 창에 바로 붙여넣거나, <strong>[로그 폴더 열기]</strong>로 <code class="inline-code">error_report_*.md</code> 파일을 첨부해 전달해 주세요. (오래된 오류 로그는 최신 25건만 자동 유지됩니다.)</li>
-              <li><strong>평시 상태 확인:</strong> 오류가 없는 상태에서도 <strong>[시스템 · 정보]</strong> 탭에서 진단 리포트 창을 열어 현재 PC 인코더 상태나 과거 오류 기록을 확인할 수 있습니다.</li>
+              <li><strong>평시 상태 확인:</strong> 오류가 없는 상태에서도 <strong>[시스템 · 정보]</strong> 탭의 <strong>[점검 · 복구 센터]</strong>를 열어 현재 PC 인코더 상태, 과거 오류 기록, 미완성 녹화 파일 복구를 한곳에서 관리할 수 있습니다.</li>
             </ul>
           </div>
         </article>
 
-        <!-- 6-3. Other Exception Cases -->
+        <!-- 6-3. Diagnostics & Recovery Center -->
+        <article id="ex-recovery-center" class="exception-block">
+          <div class="exception-header">
+            <h3>6-3. 점검 · 복구 센터 및 미완성 녹화 파일 복구</h3>
+            <span class="tag tag-blue">3탭 통합 · 원본 조각 보호</span>
+          </div>
+          <p style="font-size:0.92rem; color:var(--text-secondary);">
+            <strong>[시스템 · 정보] → [점검 · 복구 센터]</strong>에서는 <strong>상태 진단</strong>, <strong>오류 기록</strong>, <strong>파일 복구</strong> 3개 탭을 통해
+            현재 실행 환경 진단부터 비정상 종료로 남은 미완성 녹화(<code class="inline-code">.part.mp4</code>) 복구 및 재생 불가 의심 파일(<code class="inline-code">moov</code> 누락 MP4) 점검까지 한 번에 처리할 수 있습니다.
+          </p>
+
+          <figure class="shot-figure">
+            <button type="button" class="shot-button" data-zoom-src="images/07-diagnostics-recovery-center.png" data-zoom-title="점검 · 복구 센터 — 파일 복구 탭 예시 화면">
+              <img src="images/07-diagnostics-recovery-center.png" alt="상태 진단, 오류 기록, 파일 복구 3개 탭이 있는 점검·복구 센터 창. 복구 대기 미완성 녹화 조각, 재생 불가 의심 MP4, 최근 복구 이력 목록과 선택 항목 복구·모두 복구·폴더에서 보기·선택 항목 삭제 버튼이 표시됨" loading="lazy" decoding="async">
+            </button>
+            <figcaption class="shot-caption">
+              <span>그림 7. 점검 · 복구 센터 [파일 복구] 탭 — 복구 대기 조각, 재생 불가 의심 MP4, 최근 복구 결과를 한눈에 확인하고 복구·정리</span>
+              <span class="zoom-hint">클릭하여 크게 보기</span>
+            </figcaption>
+          </figure>
+
+          <div class="callout info">
+            <div class="callout-title">점검 · 복구 센터 주요 기능 및 안전 원칙</div>
+            <ul class="clean-list">
+              <li><strong>3개 탭 구성:</strong> <em>[상태 진단]</em>(현재 PC·인코더 진단 리포트 복사), <em>[오류 기록]</em>(보관된 과거 <code class="inline-code">error_report_*.md</code> 열람), <em>[파일 복구]</em>(미완성 조각 복구 및 손상 의심 파일 확인)로 분리되어 있습니다.</li>
+              <li><strong>원본 조각 보호 원칙:</strong> 복구가 정상 완료된 것이 확인되기 전에는 원본 <code class="inline-code">.part.mp4</code> 파일을 삭제하지 않습니다. 재포장이나 병합에 실패하면 실패 사유를 기록·안내하고, 재생 가능한 원본 조각은 그대로 보존(또는 개별 MP4로 저장)합니다.</li>
+              <li><strong>재생 불가 의심 파일 감지:</strong> 저장 폴더 내 일반 <code class="inline-code">.mp4</code> 중 영상 정보(<code class="inline-code">moov</code> 박스)가 없어 저장이 중간에 끊긴 흔적이 있는 파일을 자동으로 골라 표시합니다.</li>
+              <li><strong>녹화 중 보호 · 영구 삭제 확인:</strong> 녹화가 진행 중이거나 전환 중일 때는 파일 복구를 안전하게 차단하며, 불필요한 조각이나 손상 파일을 지울 때는 영구 삭제 확인창을 거칩니다.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 6-4. Other Exception Cases -->
         <article id="ex-other-cases">
-          <h3>6-3. 그 밖의 예외 팝업 · 알림 토스트 및 문제 해결</h3>
+          <h3>6-4. 그 밖의 예외 팝업 · 알림 토스트 및 문제 해결</h3>
           <div class="faq-list" style="margin-top: 10px;">
             <details class="faq-item" open>
               <summary>[팝업] PC 정전 · 강제 종료 후 재실행 시 — "미완성 녹화 파일 복구"</summary>
               <div class="faq-body">
-                <p><strong>발생 상황:</strong> 녹화 중 PC 전원이 꺼지거나 강제 종료되어 마무리되지 못한 임시 녹화 파일이 출력 폴더에 남아 있는 경우, 다음 실행 시 <em>"이전 실행에서 비정상 종료로 남아있는 미완성 녹화 파일 N건을 발견했습니다. 지금 재생 가능한 MP4 파일로 복구할까요?"</em> 팝업이 자동으로 뜹니다.</p>
-                <p><strong>대처 방법:</strong> <strong>[예]</strong>를 누르면 내장 FFmpeg이 손상된 세그먼트를 재생 가능한 MP4로 자동 복구한 뒤 완료 안내 창을 띄워 줍니다. (Windows 정상 종료·절전 진입 시에도 녹화 중인 파일을 자동으로 안전 마무리하도록 보호합니다.)</p>
+                <p><strong>발생 상황:</strong> 녹화 중 PC 전원이 꺼지거나 강제 종료되어 마무리되지 못한 임시 녹화 파일(<code class="inline-code">.part.mp4</code>)이 출력 폴더에 남아 있는 경우, 다음 실행 시 <em>"이전 실행에서 비정상 종료로 남아있는 미완성 녹화 파일 N건을 발견했습니다. 지금 재생 가능한 MP4 파일로 복구할까요?"</em> 팝업이 <strong>최초 1회만</strong> 뜹니다. (다른 LightRecorder 창에서 현재 녹화 중인 조각은 자동으로 제외합니다.)</p>
+                <p><strong>대처 방법:</strong> <strong>[예]</strong>를 누르면 내장 FFmpeg이 조각을 표준 MP4(<code class="inline-code">*_복구됨.mp4</code>)로 복구합니다. <strong>[아니오]</strong>를 선택하거나 복구에 실패하더라도 다음 실행부터 같은 팝업이 반복되지 않으며, 원본 조각이 보존된 상태로 <strong>[시스템 · 정보] → [점검 · 복구 센터] → [파일 복구]</strong> 탭에서 실패 이유를 확인하고 언제든 다시 복구를 시도할 수 있습니다. (Windows 정상 종료·절전 진입 시에도 녹화 중인 파일을 자동으로 안전 마무리하도록 보호합니다.)</p>
               </div>
             </details>
 
@@ -1415,6 +1448,10 @@
                 <td class="col-key">진단 · 오류 로그</td>
                 <td><code class="inline-code">%LOCALAPPDATA%\LightRecorder\Logs\</code> (최신 25건 유지 · 계정명 <code class="inline-code">&lt;USER&gt;</code> 자동 마스킹)</td>
               </tr>
+              <tr>
+                <td class="col-key">미완성 녹화 복구 이력</td>
+                <td><code class="inline-code">%LOCALAPPDATA%\LightRecorder\recovery_log.json</code> (최신 100건 로컬 보관 · 팝업 반복 방지 및 실패 사유 기록)</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -1433,7 +1470,7 @@
 
   <footer class="site-footer">
     <span>Copyright &copy; 2026 LightRecorder. All rights reserved.</span>
-    <span>LightRecorder v1.0.0 사용자 가이드 · 100% 오프라인 로컬 열람 지원</span>
+    <span>LightRecorder v1.3.0 사용자 가이드 · 100% 오프라인 로컬 열람 지원</span>
   </footer>
 
   <!-- 스크린샷 확대 보기용 네이티브 <dialog> 라이트박스 -->
